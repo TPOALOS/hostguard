@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/TPOALOS/hostguard/actions/workflows/tests.yml/badge.svg)](https://github.com/TPOALOS/hostguard/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![python](https://img.shields.io/badge/python-3.8%2B-blue)
+![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 **A read-only hardening auditor for Linux and macOS.** One command checks 76 security settings, gives you a score
@@ -58,7 +58,7 @@ pip install .                              # optional: installs the `hostguard` 
 hostguard audit
 ```
 
-Python 3.8+ (developed and tested locally on 3.14; CI runs 3.9, 3.12 and 3.13 on Ubuntu and macOS). Not published on PyPI.
+Python 3.9+ (developed locally on 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and macOS, plus 3.9 on macOS). Not published on PyPI.
 
 ## Usage
 
