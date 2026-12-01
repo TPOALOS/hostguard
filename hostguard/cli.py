@@ -1,6 +1,7 @@
 """Command line interface."""
 import argparse
 import json
+import os
 import sys
 
 from . import __version__, diff, engine, report
@@ -45,6 +46,11 @@ def build_parser():
 
 
 def run_audit(args, out):
+    if not os.path.isdir(args.root):
+        raise ValueError("--root %s is not a directory" % args.root)
+    if args.root != "/" and not os.path.isdir(os.path.join(args.root, "etc")):
+        sys.stderr.write("hostguard: warning: %s has no etc/ directory; is it the root of an extracted filesystem? "
+                         "Most checks will be skipped.\n" % args.root)
     platform = args.platform or (None if args.root == "/" else "linux")
     env = Env(root=args.root, platform=platform, allow_commands=not args.no_commands, ignore_ownership=args.ignore_ownership)
     checks = engine.select(args.only, args.skip, args.category, args.min_severity)
@@ -97,7 +103,10 @@ def run(argv=None, out=None):
         reports = []
         for path in (args.old, args.new):
             with open(path, encoding="utf-8") as fh:
-                data = json.load(fh)
+                try:
+                    data = json.load(fh)
+                except ValueError as exc:
+                    raise ValueError("%s is not valid JSON (%s); diff needs two reports written with --format json" % (path, exc))
             if not isinstance(data, dict) or "results" not in data:
                 raise ValueError("%s is not a hostguard JSON report" % path)
             reports.append(data)

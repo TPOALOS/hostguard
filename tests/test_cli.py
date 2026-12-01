@@ -164,6 +164,30 @@ class ErrorTests(CliBase):
             self.assertEqual(code, 2, argv)
             self.assertIn("hostguard: error", err)
 
+    def test_missing_root_is_an_error_not_a_score(self):
+        code, out, err = self.run_cli("audit", "--root", os.path.join(self.tmp, "does-not-exist"), "--no-commands")
+        self.assertEqual(code, 2)
+        self.assertIn("is not a directory", err)
+        self.assertNotIn("Score", out)
+
+    def test_root_without_etc_warns(self):
+        empty = os.path.join(self.tmp, "empty")
+        os.makedirs(empty)
+        code, _, err = self.run_cli("audit", "--root", empty, "--no-commands")
+        self.assertEqual(code, 0)
+        self.assertIn("has no etc/ directory", err)
+        self.weak_system()
+        _, _, err = self.audit("--no-commands")
+        self.assertNotIn("has no etc/", err)
+
+    def test_invalid_json_names_the_file(self):
+        bad = os.path.join(self.tmp, "broken.json")
+        with open(bad, "w") as fh:
+            fh.write("{not json")
+        code, _, err = self.run_cli("diff", bad, bad)
+        self.assertEqual(code, 2)
+        self.assertIn("broken.json is not valid JSON", err)
+
     def test_module_entry_point(self):
         r = subprocess.run([sys.executable, "-m", "hostguard", "--version"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0)
