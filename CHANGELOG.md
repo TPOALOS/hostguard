@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Published to PyPI.
+- Packaging: SPDX licence metadata (`license = "MIT"`), which setuptools will require from February 2027.
+
 ## 1.0.0
 
 First release.

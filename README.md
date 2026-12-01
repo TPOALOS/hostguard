@@ -5,6 +5,8 @@
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
+<p align="center"><img src="https://raw.githubusercontent.com/TPOALOS/hostguard/main/assets/demo.svg" alt="hostguard: audit of a deliberately weak (fake) server" width="100%"></p>
+
 **A read-only hardening auditor for Linux and macOS.** One command checks 76 security settings, gives you a score
 and a prioritized *"fix first"* list, writes a clean HTML report, and tells you what **changed** since last time.
 Pure Python, no dependencies, and it never modifies your system.
@@ -15,7 +17,7 @@ python3 -m hostguard audit --format html -o report.html
 ```
 
 ```
-hostguard 1.0.0  linux  (root: /)
+hostguard 1.0.1  linux  (root: /)
 Score: 34/100  grade F   |   12 passed, 25 failed, 5 warnings, 23 skipped
 
 Categories
