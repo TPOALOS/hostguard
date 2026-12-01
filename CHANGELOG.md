@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.0.1
+## 1.1.0
 
+- A failing SSH setting that comes from an included file (for example `sshd_config.d/50-cloud-init.conf`) now names that file, so the fix goes where it takes effect.
+- `--root` pointing to a missing directory is an error instead of a meaningless score; a root without `etc/` gets a warning.
+- `diff` names the file that is not valid JSON.
 - Published to PyPI.
 - Packaging: SPDX licence metadata (`license = "MIT"`), which setuptools will require from February 2027.
 

@@ -191,7 +191,7 @@ class ErrorTests(CliBase):
     def test_module_entry_point(self):
         r = subprocess.run([sys.executable, "-m", "hostguard", "--version"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0)
-        self.assertIn("1.0.1", r.stdout + r.stderr)
+        self.assertIn("1.1.0", r.stdout + r.stderr)
         r = subprocess.run([sys.executable, "-m", "hostguard", "list"], cwd=ROOT, capture_output=True, text=True)
         self.assertIn("HG-SSH-001", r.stdout)
 

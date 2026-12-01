@@ -17,7 +17,7 @@ python3 -m hostguard audit --format html -o report.html
 ```
 
 ```
-hostguard 1.0.1  linux  (root: /)
+hostguard 1.1.0  linux  (root: /)
 Score: 34/100  grade F   |   12 passed, 25 failed, 5 warnings, 23 skipped
 
 Categories
