@@ -2,7 +2,7 @@
 import fnmatch
 import posixpath
 
-from ..model import check, fail, ok, skip, warn
+from ..model import FAIL, check, fail, ok, skip, warn
 from .common import perm_check, short_list
 
 WEAK = ("3des-cbc", "arcfour", "arcfour128", "arcfour256", "blowfish-cbc", "cast128-cbc", "aes128-cbc", "aes192-cbc", "aes256-cbc",
@@ -30,16 +30,36 @@ def _read(env, path, settings, depth):
                 for fname in fnmatch.filter(env.listdir(folder), name):
                     _read(env, folder + "/" + fname, settings, depth + 1)
             continue
-        settings.setdefault(key, value)             # first occurrence wins, like OpenSSH
+        if key not in settings:                     # first occurrence wins, like OpenSSH
+            settings[key] = value
+            settings.origins[key] = path
+
+
+class SshdSettings(dict):
+    """sshd settings plus, in .origins, the file each one came from."""
+    def __init__(self):
+        super().__init__()
+        self.origins = {}
 
 
 def load_sshd(env):
     """Global sshd settings (lowercase keys, first value wins), or None when sshd is not configured."""
     if not env.exists(CONFIG):
         return None
-    settings = {}
+    settings = SshdSettings()
     _read(env, CONFIG, settings, 0)
     return settings
+
+
+def _with_origin(outcome, settings):
+    """Name the drop-in file when a failing value comes from an Include, so the fix goes to the right file."""
+    if outcome.status != FAIL or not outcome.evidence:
+        return outcome
+    key = outcome.evidence.split(None, 1)[0].lower()
+    origin = settings.origins.get(key)
+    if origin and origin != CONFIG:
+        outcome.evidence += " (set in %s, which is read before later lines of %s)" % (origin, CONFIG)
+    return outcome
 
 
 def ssh_check(cid, title, severity, why, fix, judge):
@@ -47,7 +67,7 @@ def ssh_check(cid, title, severity, why, fix, judge):
     @check(cid, title, "SSH", severity, why, fix)
     def _ssh(env):
         s = load_sshd(env)
-        return skip("no sshd configuration found") if s is None else judge(s)
+        return skip("no sshd configuration found") if s is None else _with_origin(judge(s), s)
     return _ssh
 
 

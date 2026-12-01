@@ -68,6 +68,21 @@ class SshCheckTests(unittest.TestCase):
             self.fs.write("/etc/ssh/sshd_config", text, 0o644)
         return run_check(cid, self.fs.env())
 
+    def test_failure_from_a_drop_in_names_that_file(self):
+        self.fs.write("/etc/ssh/sshd_config.d/50-cloud-init.conf", "PasswordAuthentication yes\n")
+        status, evidence = self.status("HG-SSH-002", "Include /etc/ssh/sshd_config.d/*.conf\nPasswordAuthentication no\n")
+        self.assertEqual(status, "fail")
+        self.assertIn("/etc/ssh/sshd_config.d/50-cloud-init.conf", evidence)
+
+    def test_failure_from_the_main_file_has_no_origin_note(self):
+        status, evidence = self.status("HG-SSH-002", "PasswordAuthentication yes\n")
+        self.assertEqual((status, evidence), ("fail", "PasswordAuthentication yes"))
+
+    def test_passing_value_from_a_drop_in_is_unchanged(self):
+        self.fs.write("/etc/ssh/sshd_config.d/10-hardening.conf", "PasswordAuthentication no\n")
+        status, evidence = self.status("HG-SSH-002", "Include /etc/ssh/sshd_config.d/*.conf\n")
+        self.assertEqual((status, evidence), ("pass", "PasswordAuthentication no"))
+
     def test_everything_is_skipped_without_sshd(self):
         for cid in [c for c in REGISTRY if c.startswith("HG-SSH-")]:
             self.assertEqual(self.status(cid)[0], "skip", cid)
