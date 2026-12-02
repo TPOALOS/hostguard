@@ -167,7 +167,7 @@ hostguard/cli.py        command line
 python3 -m unittest -v
 ```
 
-112 tests: every check has passing and failing fixtures, plus path-escape and allow-list tests for the environment, scoring and report
+Every check has passing and failing fixtures, plus path-escape and allow-list tests for the environment, scoring and report
 tests (including HTML escaping), the CLI, and consistency checks that keep version numbers, the check reference and the CI workflow honest.
 
 ## License

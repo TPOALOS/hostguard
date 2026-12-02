@@ -37,6 +37,12 @@ class SshParserTests(unittest.TestCase):
         s = self.settings('# c\nPort=2222\nBanner "/etc/issue"\n\n   LogLevel   DEBUG  \n')
         self.assertEqual((s["port"], s["banner"], s["loglevel"]), ("2222", "/etc/issue", "DEBUG"))
 
+    def test_trailing_comments(self):
+        s = self.settings('PermitRootLogin yes # legacy\nBanner "/etc/issue #1"  # note\nAuthorizedKeysFile /keys/a#b\n')
+        self.assertEqual(s["permitrootlogin"], "yes")
+        self.assertEqual(s["banner"], "/etc/issue #1")
+        self.assertEqual(s["authorizedkeysfile"], "/keys/a#b")
+
     def test_match_blocks_are_not_evaluated(self):
         s = self.settings("PermitRootLogin no\nMatch User backup\n  PermitRootLogin yes\n  X11Forwarding yes\n")
         self.assertEqual(s["permitrootlogin"], "no")
@@ -67,6 +73,11 @@ class SshCheckTests(unittest.TestCase):
         if text is not None:
             self.fs.write("/etc/ssh/sshd_config", text, 0o644)
         return run_check(cid, self.fs.env())
+
+    def test_trailing_comment_does_not_hide_a_dangerous_value(self):
+        self.assertEqual(self.status("HG-SSH-001", "PermitRootLogin yes # legacy\n"), ("fail", "PermitRootLogin yes"))
+        self.assertEqual(self.status("HG-SSH-003", "PermitEmptyPasswords yes # x\n")[0], "fail")
+        self.assertEqual(self.status("HG-SSH-002", "PasswordAuthentication no # keys only\n")[0], "pass")
 
     def test_failure_from_a_drop_in_names_that_file(self):
         self.fs.write("/etc/ssh/sshd_config.d/50-cloud-init.conf", "PasswordAuthentication yes\n")

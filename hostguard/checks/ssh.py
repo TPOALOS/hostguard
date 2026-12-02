@@ -11,13 +11,24 @@ WEAK = ("3des-cbc", "arcfour", "arcfour128", "arcfour256", "blowfish-cbc", "cast
 CONFIG = "/etc/ssh/sshd_config"
 
 
+def _strip_comment(line):
+    """Drop a trailing comment: an unquoted # at the start of a word, as OpenSSH reads it."""
+    quoted = False
+    for i, ch in enumerate(line):
+        if ch == '"':
+            quoted = not quoted
+        elif ch == "#" and not quoted and (i == 0 or line[i - 1].isspace()):
+            return line[:i].rstrip()
+    return line
+
+
 def _read(env, path, settings, depth):
     text = env.read_text(path)
     if text is None or depth > 5:
         return
     for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
+        line = _strip_comment(raw.strip())
+        if not line:
             continue
         parts = line.replace("=", " ", 1).split(None, 1) if "=" in line.split(None, 1)[0] else line.split(None, 1)
         key, value = parts[0].lower(), (parts[1].strip().strip('"') if len(parts) > 1 else "")
