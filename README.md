@@ -60,7 +60,7 @@ pip install .                              # optional: installs the `hostguard` 
 hostguard audit
 ```
 
-Python 3.9+ (developed locally on 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and macOS, plus 3.9 on macOS). Not published on PyPI.
+Python 3.9+. CI runs 3.9, 3.12, 3.14 and 3.15 on Ubuntu, and 3.9 on macOS every week. Not published on PyPI.
 
 ## Usage
 
